@@ -8,6 +8,7 @@ from todos.services.todo import TodoService
 
 router = APIRouter(prefix="/todos", tags=["todos"])
 
+
 def get_todo_service(
     user: user_dependency,
     db: db_dependency,
