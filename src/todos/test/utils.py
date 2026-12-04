@@ -1,14 +1,10 @@
-import pytest
-from pwdlib import PasswordHash
-from sqlalchemy import StaticPool, create_engine, text
+from sqlalchemy import StaticPool, create_engine
 from sqlalchemy.orm import sessionmaker
 from starlette.testclient import TestClient
 
 from todos.main import app
-from todos.models import Base, Todo, User
+from todos.models import Base
 from todos.schemas.auth import CurrentUser
-
-password_hash = PasswordHash.recommended()
 
 SQLALCHEMY_DATABASE_URI = "sqlite:///./test.db"
 
@@ -37,45 +33,3 @@ def override_get_current_user():
 
 
 client = TestClient(app)
-
-
-@pytest.fixture
-def test_todo():
-    todo = Todo(
-        title="Test",
-        description="Test",
-        priority=1,
-        completed=False,
-        owner_id=1,
-    )
-    db = TestingSessionLocal()
-    db.add(todo)
-    db.commit()
-    db.refresh(todo)
-    db.close()
-    yield todo
-
-    with engine.connect() as connection:
-        connection.execute(text("DELETE FROM todos;"))
-        connection.commit()
-
-
-@pytest.fixture
-def test_user():
-    user = User(
-        username="test",
-        email="test",
-        first_name="test",
-        last_name="test",
-        hashed_password=password_hash.hash("test"),
-        role="admin",
-        phone_number="09123456789",
-    )
-
-    db = TestingSessionLocal()
-    db.add(user)
-    db.commit()
-    yield user
-    with engine.connect() as connection:
-        connection.execute(text("DELETE FROM users;"))
-        connection.commit()

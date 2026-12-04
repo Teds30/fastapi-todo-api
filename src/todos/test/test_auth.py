@@ -1,15 +1,17 @@
 from datetime import timedelta
 
+import pytest
 from fastapi import status
 from jose import jwt
 
 from todos.config import get_settings
 from todos.dependencies.authentication import get_current_user
 from todos.dependencies.database import get_db
-from todos.services.auth import AuthService
 from todos.exceptions.base import BaseException
+from todos.schemas.auth import CurrentUser
+from todos.services.auth import AuthService
 
-from .utils import *
+from .utils import TestingSessionLocal, app, override_get_db
 
 app.dependency_overrides[get_db] = override_get_db
 
@@ -55,7 +57,7 @@ def test_create_access_token(test_user):
 
 
 @pytest.mark.asyncio
-async def test_create_access_token(test_user):
+async def test_get_current_user(test_user):
     settings = get_settings()
 
     encode = {"sub": "test", "id": 1, "role": "admin"}

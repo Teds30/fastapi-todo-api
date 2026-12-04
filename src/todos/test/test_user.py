@@ -3,7 +3,7 @@ from fastapi import status
 from todos.dependencies.authentication import get_current_user
 from todos.dependencies.database import get_db
 
-from .utils import *
+from .utils import app, client, override_get_current_user, override_get_db
 
 app.dependency_overrides[get_db] = override_get_db
 app.dependency_overrides[get_current_user] = override_get_current_user
